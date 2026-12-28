@@ -158,6 +158,7 @@ vite.config.ts.timestamp-*
 
 # WXT
 .wxt
+web-ext.config.ts
 
 # macOS
 .DS_Store
