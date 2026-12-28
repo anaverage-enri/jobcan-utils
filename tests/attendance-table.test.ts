@@ -52,3 +52,26 @@ describe('readDays', () => {
     expect(readDays(document)).toEqual([])
   })
 })
+
+describe('holiday type', () => {
+  it.each([
+    ['a public holiday', { holidayType: 'public_holiday' }, true],
+    ['a legal holiday', { holidayType: 'legal_holiday' }, true],
+    ['any other type that is only printed as text', { holidayText: 'Paid Vacation' }, true],
+    ['a blank column', {}, false],
+  ] as const)('recognises %s', (_, day, expected) => {
+    expect(daysOf(2026, 12, { 1: day })[0]!.hasHolidayType).toBe(expected)
+  })
+
+  it('goes by the selected option where Jobcan shows a dropdown', () => {
+    document.body.innerHTML = attendanceForm(2026, 12)
+    const id = rowId(2026, 12, 1)
+    document.getElementById(`holiday_${id}`)!.outerHTML =
+      `<select id="holiday_${id}"><option value="">Weekday</option><option value="public_holiday">Public Holiday</option></select>`
+    const select = document.getElementById(`holiday_${id}`) as HTMLSelectElement
+
+    expect(readDays(document)[0]!.hasHolidayType).toBe(false)
+    select.value = 'public_holiday'
+    expect(readDays(document)[0]!.hasHolidayType).toBe(true)
+  })
+})

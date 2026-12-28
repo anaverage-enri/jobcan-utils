@@ -14,6 +14,7 @@ export type Day = {
   breakTime: HTMLInputElement
   isWeekend: boolean
   isEditable: boolean
+  hasHolidayType: boolean
 }
 
 export function readDays(page: ParentNode): Day[] {
@@ -35,6 +36,7 @@ export function readDays(page: ParentNode): Day[] {
       breakTime,
       isWeekend: [0, 6].includes(weekdayInJapan(id)),
       isEditable: isEditable(row, id),
+      hasHolidayType: hasHolidayType(row, id),
     })
   }
 
@@ -45,4 +47,13 @@ export function readDays(page: ParentNode): Day[] {
 function isEditable(row: Element, id: number): boolean {
   const sendRequest = row.querySelector(`[id="apply_button_${id}"]`)
   return sendRequest !== null && sendRequest.closest('.d-none') === null
+}
+
+function hasHolidayType(row: Element, id: number): boolean {
+  const field = row.querySelector<HTMLInputElement | HTMLSelectElement>(`[id="holiday_${id}"]`)
+  if (!field) return false
+  if (field.value === 'public_holiday' || field.value === 'legal_holiday') return true
+
+  // Any other type can only be recognised by its text. In a dropdown, the text is just the list of options.
+  return !field.matches('select') && field.closest('td')?.textContent?.trim() !== ''
 }
