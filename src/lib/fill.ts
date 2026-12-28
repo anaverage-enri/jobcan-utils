@@ -109,12 +109,17 @@ function planDay(day: Day, schedule: Schedule, options: FillOptions, random?: ()
   for (const cell of ['clockIn', 'clockOut', 'breakTime'] as const) {
     const input = day[cell]
     const value = times[cell]
-    if (value === null || input.readOnly) continue
+    if (value === null || !acceptsTyping(input)) continue
     if (options.keepExisting && input.value !== '') continue
     updates.set(input, value)
   }
 
   return updates
+}
+
+/** Jobcan locks the clock cells of business trips, and uses hidden inputs in columns it only displays. */
+function acceptsTyping(input: HTMLInputElement): boolean {
+  return !input.readOnly && !input.disabled && input.type !== 'hidden'
 }
 
 /**
