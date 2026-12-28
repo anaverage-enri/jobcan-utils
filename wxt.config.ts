@@ -8,6 +8,7 @@ export default defineConfig({
     name: 'Jobcan Utils',
     description,
     permissions: ['storage'],
+    action: { default_title: 'Open Jobcan attendance' },
     homepage_url: 'https://github.com/anaverage-enri/jobcan-utils',
     ...(browser === 'firefox' && {
       browser_specific_settings: {
