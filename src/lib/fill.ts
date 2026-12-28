@@ -63,7 +63,7 @@ export function createFiller(page: ParentNode) {
     const updates: Updates = new Map()
 
     for (const day of readDays(page)) {
-      for (const input of [day.clockIn, day.clockOut, day.breakTime]) {
+      for (const input of cellsOf(day)) {
         const record = written.get(input)
         if (record && day.isEditable && input.value === record.after) updates.set(input, record.before)
       }
@@ -75,6 +75,30 @@ export function createFiller(page: ParentNode) {
   }
 
   return { fill, undo }
+}
+
+/**
+ * Tells Jobcan about times that differ from the ones it sent, and returns how many days have them.
+ *
+ * A browser can put unsaved times back into the page, as Firefox does after a reload. Jobcan doesn't notice,
+ * so it would go on showing those times but leave them out when saving.
+ */
+export function announceUnsavedTimes(page: ParentNode): number {
+  let days = 0
+
+  for (const day of readDays(page)) {
+    if (!day.isEditable) continue
+
+    const unsaved = cellsOf(day).filter((input) => input.value !== input.defaultValue)
+    unsaved.forEach(announceChange)
+    if (unsaved.length > 0) days++
+  }
+
+  return days
+}
+
+function cellsOf(day: Day): HTMLInputElement[] {
+  return [day.clockIn, day.clockOut, day.breakTime]
 }
 
 /** The cells to write for one day. */
@@ -108,5 +132,10 @@ function hasWorkingTime(day: Day, updates: Updates): boolean {
 /** Does what typing would do. Jobcan checks a whole row on each change, so every value goes in first. */
 function write(updates: Updates): void {
   updates.forEach((value, input) => (input.value = value))
-  updates.forEach((_, input) => input.dispatchEvent(new Event('change', { bubbles: true })))
+  updates.forEach((_, input) => announceChange(input))
+}
+
+/** Jobcan's cells react to `change`: it recalculates the row and marks it to be saved. */
+function announceChange(input: HTMLInputElement): void {
+  input.dispatchEvent(new Event('change', { bubbles: true }))
 }

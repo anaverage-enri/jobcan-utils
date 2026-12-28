@@ -12,6 +12,7 @@ export function mountPanel(
   filler: ReturnType<typeof createFiller>,
   initial: Settings,
   save: (settings: Settings) => void,
+  unsavedDays: number,
 ): void {
   render(container)
 
@@ -24,6 +25,10 @@ export function mountPanel(
   for (const name of TEXT_FIELDS) input(name).value = initial[name]
   for (const name of CHECKBOXES) input(name).checked = initial[name]
   refresh()
+
+  if (unsavedDays > 0) {
+    status.textContent = `${days(unsavedDays)} ${unsavedDays === 1 ? 'has' : 'have'} times that aren't saved yet. Press Save to keep them.`
+  }
 
   form.addEventListener('change', () => {
     for (const name of TIME_FIELDS) {
@@ -106,12 +111,16 @@ function describe({ filled, kept, holidays, notEditable }: FillSummary): string 
   ].filter(Boolean)
 
   return [
-    filled === 0 ? 'No days to fill.' : `Filled ${filled} ${filled === 1 ? 'day' : 'days'}.`,
+    filled === 0 ? 'No days to fill.' : `Filled ${days(filled)}.`,
     leftAlone.length > 0 && `Left alone: ${leftAlone.join(', ')}.`,
     filled > 0 && 'Check the table, then press Save.',
   ]
     .filter(Boolean)
     .join(' ')
+}
+
+function days(count: number): string {
+  return `${count} ${count === 1 ? 'day' : 'days'}`
 }
 
 function render(container: HTMLElement): void {

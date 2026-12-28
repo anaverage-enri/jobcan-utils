@@ -1,6 +1,6 @@
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root'
 import { defineContentScript } from 'wxt/utils/define-content-script'
-import { createFiller } from '@/lib/fill'
+import { announceUnsavedTimes, createFiller } from '@/lib/fill'
 import { savedSettings } from '@/lib/settings'
 import { mountPanel } from './panel'
 import css from './style.css?inline'
@@ -14,6 +14,7 @@ export default defineContentScript({
     const form = document.querySelector('form[name="edit1"]')
     if (!form) return
 
+    const unsavedDays = announceUnsavedTimes(document)
     const settings = await savedSettings.getValue()
     const ui = await createShadowRootUi(ctx, {
       name: 'jobcan-utils-panel',
@@ -21,7 +22,8 @@ export default defineContentScript({
       position: 'inline',
       anchor: form,
       append: 'before',
-      onMount: (container) => mountPanel(container, createFiller(document), settings, savedSettings.setValue),
+      onMount: (container) =>
+        mountPanel(container, createFiller(document), settings, savedSettings.setValue, unsavedDays),
     })
     ui.mount()
   },
