@@ -26,6 +26,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: true
 
       - name: Check types
         run: npm run typecheck
@@ -41,3 +43,31 @@ jobs:
 
       - name: Lint the Firefox build
         run: npm run lint:firefox
+
+  browsers:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser:
+          - chrome
+          - firefox
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: true
+
+      - name: Install ${{ matrix.browser }}
+        run: npx puppeteer browsers install ${{ matrix.browser }}
+
+      - name: Run the extension in ${{ matrix.browser }}
+        run: npm run test:browsers -- --project ${{ matrix.browser }}
