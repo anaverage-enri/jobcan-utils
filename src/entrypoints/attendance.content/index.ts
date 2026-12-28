@@ -27,8 +27,15 @@ export default defineContentScript({
   },
 })
 
-/** Jobcan clears its "changed" marks when the page finishes loading, so filling any earlier could go unnoticed. */
+/**
+ * Waits until the page's own `load` handlers have run, because Jobcan's clears every "changed" mark.
+ *
+ * Firefox often starts this script when the page already says "complete" but those handlers are still to come.
+ * They run in the same turn, so waiting for the next one is enough.
+ */
 async function pageLoaded(): Promise<void> {
-  if (document.readyState === 'complete') return
-  await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+  if (document.readyState !== 'complete') {
+    await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+  }
+  await new Promise((resolve) => setTimeout(resolve))
 }
