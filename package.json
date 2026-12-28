@@ -15,7 +15,8 @@
     "postinstall": "wxt prepare",
     "lint:firefox": "web-ext lint --source-dir .output/firefox-mv2 --warnings-as-errors",
     "test": "vitest run",
-    "test:browsers": "wxt build && wxt build -b firefox && vitest run --config vitest.browsers.config.ts"
+    "test:browsers": "wxt build && wxt build -b firefox && vitest run --config vitest.browsers.config.ts",
+    "zip": "wxt zip && wxt zip -b firefox && wxt zip -b safari --mv3"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
