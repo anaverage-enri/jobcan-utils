@@ -105,13 +105,19 @@ describe('fill', () => {
     expect(times(2)).toEqual(['09:00', '18:00', ''])
   })
 
-  it('never writes to a read-only cell, which Jobcan uses for business trips', () => {
+  it.each([
+    ['read-only', (input: HTMLInputElement) => (input.readOnly = true)],
+    ['disabled', (input: HTMLInputElement) => (input.disabled = true)],
+    ['hidden', (input: HTMLInputElement) => (input.type = 'hidden')],
+  ])('never writes to a %s cell, because nobody could type there', (_, lock) => {
     const filler = open({ 1: { clockIn: '09:30', clockOut: '17:30' } })
-    field('start', 1).readOnly = true
-    field('end', 1).readOnly = true
+    lock(field('start', 1))
+    lock(field('end', 1))
+    lock(field('rest', 2))
 
     filler.fill(same, { ...defaults, keepExisting: false })
     expect(times(1)).toEqual(['09:30', '17:30', '01:00'])
+    expect(times(2)).toEqual(['09:00', '18:00', ''])
   })
 
   it("runs Jobcan's change handler for each cell, once the whole row is in place", () => {
