@@ -13,10 +13,12 @@
     "build:safari": "wxt build -b safari --mv3",
     "typecheck": "tsc --noEmit",
     "postinstall": "wxt prepare",
-    "lint:firefox": "web-ext lint --source-dir .output/firefox-mv2 --warnings-as-errors"
+    "lint:firefox": "web-ext lint --source-dir .output/firefox-mv2 --warnings-as-errors",
+    "test": "vitest run"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
     "web-ext": "^10.10.0",
     "wxt": "^0.21.5"
   }
