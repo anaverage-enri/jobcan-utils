@@ -1,6 +1,6 @@
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root'
 import { defineContentScript } from 'wxt/utils/define-content-script'
-import { createFiller } from '@/lib/fill'
+import { announceUnsavedTimes, createFiller } from '@/lib/fill'
 import { savedSettings } from '@/lib/settings'
 import { mountPanel } from './panel'
 import css from './style.css?inline'
@@ -14,6 +14,7 @@ export default defineContentScript({
     const form = document.querySelector('form[name="edit1"]')
     if (!form) return
 
+    const unsavedDays = announceUnsavedTimes(document)
     const settings = await savedSettings.getValue()
     const ui = await createShadowRootUi(ctx, {
       name: 'jobcan-utils-panel',
@@ -21,14 +22,22 @@ export default defineContentScript({
       position: 'inline',
       anchor: form,
       append: 'before',
-      onMount: (container) => mountPanel(container, createFiller(document), settings, savedSettings.setValue),
+      onMount: (container) =>
+        mountPanel(container, createFiller(document), settings, savedSettings.setValue, unsavedDays),
     })
     ui.mount()
   },
 })
 
-/** Jobcan clears its "changed" marks when the page finishes loading, so filling any earlier could go unnoticed. */
+/**
+ * Waits until the page's own `load` handlers have run, because Jobcan's clears every "changed" mark.
+ *
+ * Firefox often starts this script when the page already says "complete" but those handlers are still to come.
+ * They run in the same turn, so waiting for the next one is enough.
+ */
 async function pageLoaded(): Promise<void> {
-  if (document.readyState === 'complete') return
-  await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+  if (document.readyState !== 'complete') {
+    await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+  }
+  await new Promise((resolve) => setTimeout(resolve))
 }

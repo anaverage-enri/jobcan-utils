@@ -91,6 +91,20 @@ it('remembers the last values after a reload', async () => {
   expect(await page.$eval(inPanel('input[value="vary"]'), (input) => (input as HTMLInputElement).checked)).toBe(true)
 })
 
+it('never shows unsaved times that Jobcan would leave out when saving', async () => {
+  const page = await openPage(browser)
+  await enter(page, 'same', { clockIn: '09:00', clockOut: '18:00', breakTime: '01:00' })
+  await fill(page)
+  await page.reload()
+  await page.waitForSelector(inPanel('form'))
+
+  // Firefox puts the times back after a reload, Chrome starts with a blank table. Either is fine if the marks agree.
+  const row = await readTable(page)
+  const [clockIn, , , changed] = row(1)
+  expect(changed).toBe(clockIn === '' ? '0' : '1')
+  if (clockIn !== '') expect(await status(page)).toContain("23 days have times that aren't saved yet.")
+})
+
 it('waits for the page to finish loading, because that clears the marks', async () => {
   let release = () => {}
   const page = await openPage(browser, { holdImage: new Promise((resolve) => (release = resolve)) })

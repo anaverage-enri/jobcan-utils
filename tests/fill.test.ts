@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /// <reference types="vitest/jsdom" />
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFiller, type FillOptions } from '../src/lib/fill'
+import { announceUnsavedTimes, createFiller, type FillOptions } from '../src/lib/fill'
 import type { Schedule } from '../src/lib/schedule'
 import { attendanceForm, rowId, type FixtureDay } from './fixtures/attendance-form'
 
@@ -212,4 +212,21 @@ it('tints the cells it filled until they are undone', () => {
 
   filler.undo()
   expect([...document.querySelectorAll('input')].every((input) => input.style.backgroundColor === '')).toBe(true)
+})
+
+describe('announceUnsavedTimes', () => {
+  it('tells Jobcan about times that differ from what it sent, and counts their days', () => {
+    open({ 1: { clockIn: '08:57' }, 2: { clockIn: '08:57' }, 3: { requested: true } })
+    field('start', 2).value = '09:30'
+    field('end', 2).value = '18:00'
+    field('rest', 4).value = '01:00'
+    field('start', 3).value = '09:30'
+
+    expect(announceUnsavedTimes(document)).toBe(2)
+    expect(cellBlur.mock.calls.map(([input]) => input.id)).toEqual([
+      `start_${rowId(2026, 12, 2)}`,
+      `end_${rowId(2026, 12, 2)}`,
+      `rest_${rowId(2026, 12, 4)}`,
+    ])
+  })
 })

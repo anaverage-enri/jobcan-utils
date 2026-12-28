@@ -13,10 +13,10 @@ beforeEach(() => {
   Object.assign(jsdom.window, { cellBlur: () => {} })
 })
 
-function open(settings: Partial<Settings> = {}, days?: Record<number, FixtureDay>) {
+function open(settings: Partial<Settings> = {}, days?: Record<number, FixtureDay>, unsavedDays = 0) {
   document.body.innerHTML = `<div id="panel"></div>${attendanceForm(2026, 12, days)}`
   const panel = document.getElementById('panel')!
-  mountPanel(panel, createFiller(document), { ...defaultSettings, ...settings }, save)
+  mountPanel(panel, createFiller(document), { ...defaultSettings, ...settings }, save, unsavedDays)
 
   const input = (name: string) => panel.querySelector<HTMLInputElement>(`input[name="${name}"]`)!
   return {
@@ -59,6 +59,13 @@ describe('settings', () => {
   it('does not remember values that cannot work', () => {
     open().type('clockOut', 'late')
     expect(save).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [1, "1 day has times that aren't saved yet. Press Save to keep them."],
+    [23, "23 days have times that aren't saved yet. Press Save to keep them."],
+  ])('points out %i unsaved days', (unsavedDays, message) => {
+    expect(open({}, {}, unsavedDays).status()).toBe(message)
   })
 
   it('shows what varying will do before anything is filled', () => {
