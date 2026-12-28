@@ -65,7 +65,7 @@ describe('fill', () => {
     expect(filler.fill(same, defaults)).toMatchObject({ filled: 21, holidays: 2 })
     expect([times(24), times(25)]).toEqual([BLANK, BLANK])
 
-    expect(filler.fill(same, { ...defaults, skipHolidays: false })).toMatchObject({ filled: 2, holidays: 0 })
+    expect(filler.fill(same, { ...defaults, skipHolidays: false })).toMatchObject({ filled: 23, holidays: 0 })
     expect([times(24), times(25)]).toEqual([FILLED, FILLED])
   })
 
@@ -128,4 +128,88 @@ describe('fill', () => {
       ['rest', ...FILLED],
     ])
   })
+})
+
+describe('filling again', () => {
+  it('replaces what it filled before', () => {
+    const filler = open()
+    filler.fill(same, defaults)
+
+    expect(filler.fill({ ...same, clockIn: 600, breakTime: null }, defaults)).toMatchObject({ filled: 23, kept: 0 })
+    expect(times(1)).toEqual(['10:00', '18:00', ''])
+  })
+
+  it('clears days that the new settings leave out', () => {
+    const filler = open({ 24: { holidayType: 'public_holiday' } })
+    filler.fill(same, { ...defaults, skipHolidays: false })
+    filler.fill(same, defaults)
+
+    expect(times(24)).toEqual(BLANK)
+  })
+
+  it('keeps a cell that was edited by hand after the first fill', () => {
+    const filler = open()
+    filler.fill(same, defaults)
+    field('start', 1).value = '10:15'
+
+    filler.fill(same, defaults)
+    expect(times(1)).toEqual(['10:15', '18:00', '01:00'])
+  })
+})
+
+describe('undo', () => {
+  it('puts back what was there before the first fill', () => {
+    const filler = open({ 1: { clockIn: '08:57', clockOut: '18:02', breakTime: '00:45' } })
+    filler.fill(varied, { ...defaults, keepExisting: false })
+    filler.fill(varied, { ...defaults, keepExisting: false })
+    filler.undo()
+
+    expect(times(1)).toEqual(['08:57', '18:02', '00:45'])
+    expect(times(2)).toEqual(BLANK)
+  })
+
+  it('leaves a cell alone that was edited by hand since', () => {
+    const filler = open()
+    filler.fill(same, defaults)
+    field('end', 2).value = '20:00'
+    filler.undo()
+
+    expect(times(2)).toEqual(['', '20:00', ''])
+  })
+
+  it('leaves a day alone once its request is sent, and so does filling again', () => {
+    const filler = open()
+    filler.fill(same, defaults)
+
+    // What Jobcan does to a row after "Send Request".
+    const row = document.getElementById(`tr_line_of_${rowId(2026, 12, 1)}`)!
+    row.querySelectorAll('.editable, .td_unapplied').forEach((element) => element.classList.add('d-none'))
+
+    filler.fill({ ...same, clockIn: 600 }, defaults)
+    expect(times(1)).toEqual(FILLED)
+    filler.undo()
+    expect(times(1)).toEqual(FILLED)
+    expect(times(2)).toEqual(BLANK)
+  })
+
+  it('tells Jobcan about the restored cells', () => {
+    const filler = open()
+    filler.fill(same, defaults)
+    cellBlur.mockClear()
+    filler.undo()
+
+    expect(cellBlur).toHaveBeenCalledTimes(23 * 3)
+  })
+})
+
+it('tints the cells it filled until they are undone', () => {
+  const filler = open({ 1: { clockIn: '08:57' } })
+  const tinted = () => document.querySelectorAll('input[style*="background-color"]').length
+
+  filler.fill(same, defaults)
+  expect(tinted()).toBe(23 * 3 - 1)
+  expect(field('start', 1).style.backgroundColor).toBe('')
+
+  filler.undo()
+  expect([...document.querySelectorAll('input')].every((input) => input.style.backgroundColor === '')).toBe(true)
 })

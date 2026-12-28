@@ -17,8 +17,16 @@ export type FillSummary = {
 
 type Updates = Map<HTMLInputElement, string>
 
+const TINT = '#fff4cc'
+
+/** Fills the table, and remembers what it wrote so that it can be replaced or undone. */
 export function createFiller(page: ParentNode) {
+  const written = new Map<HTMLInputElement, { before: string; after: string }>()
+
   function fill(schedule: Schedule, options: FillOptions, random?: () => number): FillSummary {
+    // Start again from the original page, so the result only depends on the current settings.
+    undo()
+
     const summary: FillSummary = { filled: 0, kept: 0, holidays: 0, notEditable: 0 }
     const updates: Updates = new Map()
 
@@ -40,11 +48,33 @@ export function createFiller(page: ParentNode) {
       }
     }
 
+    const before = new Map([...updates.keys()].map((input) => [input, input.value]))
     write(updates)
+    before.forEach((value, input) => {
+      written.set(input, { before: value, after: input.value })
+      input.style.backgroundColor = TINT
+    })
+
     return summary
   }
 
-  return { fill }
+  /** Puts back what was there before, except where the cell was edited or its request sent since. */
+  function undo(): void {
+    const updates: Updates = new Map()
+
+    for (const day of readDays(page)) {
+      for (const input of [day.clockIn, day.clockOut, day.breakTime]) {
+        const record = written.get(input)
+        if (record && day.isEditable && input.value === record.after) updates.set(input, record.before)
+      }
+    }
+
+    written.forEach((_, input) => (input.style.backgroundColor = ''))
+    written.clear()
+    write(updates)
+  }
+
+  return { fill, undo }
 }
 
 /** The cells to write for one day. */
