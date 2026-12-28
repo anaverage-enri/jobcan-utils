@@ -1,7 +1,7 @@
 {
   "name": "jobcan-utils",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Fill a month of Jobcan attendance in one click, with the same times every day or times that vary within a range.",
   "license": "MIT",
   "type": "module",
@@ -15,7 +15,8 @@
     "postinstall": "wxt prepare",
     "lint:firefox": "web-ext lint --source-dir .output/firefox-mv2 --warnings-as-errors",
     "test": "vitest run",
-    "test:browsers": "wxt build && wxt build -b firefox && vitest run --config vitest.browsers.config.ts"
+    "test:browsers": "wxt build && wxt build -b firefox && vitest run --config vitest.browsers.config.ts",
+    "zip": "wxt zip && wxt zip -b firefox && wxt zip -b safari --mv3"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
