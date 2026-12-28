@@ -1,3 +1,4 @@
+const JAPAN_UTC_OFFSET_SECONDS = 9 * 60 * 60
 const MAX_HOURS = 47
 
 /**
@@ -20,4 +21,14 @@ export function formatTime(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+}
+
+/**
+ * Weekday (0 = Sunday) of one of Jobcan's row timestamps.
+ *
+ * Jobcan stamps each row with midnight in Japan. `Date#getDay()` would use the
+ * browser's own time zone, and anywhere west of Japan that is still the day before.
+ */
+export function weekdayInJapan(unixSeconds: number): number {
+  return new Date((unixSeconds + JAPAN_UTC_OFFSET_SECONDS) * 1000).getUTCDay()
 }

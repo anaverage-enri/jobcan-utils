@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { formatTime, parseTime } from '../src/lib/time'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { formatTime, parseTime, weekdayInJapan } from '../src/lib/time'
 
 describe('parseTime', () => {
   it.each([
@@ -26,5 +26,29 @@ describe('formatTime', () => {
     expect(formatTime(545)).toBe('09:05')
     expect(formatTime(0)).toBe('00:00')
     expect(formatTime(1530)).toBe('25:30')
+  })
+})
+
+describe('weekdayInJapan', () => {
+  // Row timestamps of the December 2026 page, where 12/01 is a Tuesday.
+  const FIRST_ROW = 1796050800
+  const TUESDAY = 2
+
+  afterEach(() => vi.unstubAllEnvs())
+
+  it.each(['Asia/Ho_Chi_Minh', 'UTC', 'America/Los_Angeles', 'Asia/Tokyo'])(
+    'matches the printed weekday for every row when the browser is in %s',
+    (timeZone) => {
+      vi.stubEnv('TZ', timeZone)
+
+      for (let day = 0; day < 31; day++) {
+        expect(weekdayInJapan(FIRST_ROW + day * 86400)).toBe((TUESDAY + day) % 7)
+      }
+    },
+  )
+
+  it('avoids the trap of reading the weekday in local time', () => {
+    vi.stubEnv('TZ', 'Asia/Ho_Chi_Minh')
+    expect(new Date(FIRST_ROW * 1000).getDay()).toBe(TUESDAY - 1)
   })
 })
