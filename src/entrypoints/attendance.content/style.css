@@ -1,8 +1,9 @@
-/* Colours, borders and type follow Jobcan's own cards and form fields. */
+/* Colours, borders and type follow Jobcan's own cards, form fields and buttons. */
 .panel {
   --border: #adadad;
   --header: #e6e6e6;
-  --accent: #0b7285;
+  --accent: #1eb8d9;
+  --accent-dark: #20a3ba;
   --muted: #595959;
   --error: #c0271a;
 
@@ -118,7 +119,8 @@ button {
 }
 
 button:hover {
-  background: #095c6b;
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
 }
 
 .undo {
@@ -127,7 +129,8 @@ button:hover {
 }
 
 .undo:hover {
-  background: #e7f5f8;
+  background: #f7f7f7;
+  color: var(--accent-dark);
 }
 
 [hidden] {
@@ -141,9 +144,22 @@ button:hover {
   cursor: pointer;
 }
 
+/* Not `accent-color`: on a colour this light, browsers make the tick dark. Jobcan's ticks are white. */
 .options input {
+  appearance: none;
+  width: 16px;
+  height: 16px;
   margin: 0;
-  accent-color: var(--accent);
+  border: 1px solid #848484;
+  border-radius: 3px;
+  background: #fff;
+  cursor: inherit;
+}
+
+.options input:checked {
+  border-color: var(--accent);
+  background: var(--accent)
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3e%3cpath d='m3.7 6.5 2.3 2.4 4.4-4.5' fill='none' stroke='%23fff' stroke-width='2'/%3e%3c/svg%3e");
 }
 
 #status {
@@ -160,7 +176,7 @@ button:hover {
 input:focus-visible,
 button:focus-visible,
 .modes input:focus-visible + span {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-dark);
   outline-offset: 2px;
 }
 
