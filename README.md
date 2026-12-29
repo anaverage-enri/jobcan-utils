@@ -77,7 +77,7 @@ Safari [removes temporary extensions](https://developer.apple.com/documentation/
 ## Use
 
 1. Click the extension's icon, or open **Clock Time Edition → Edit Attendance (By month)** in Jobcan. Pick the month you want.
-2. Choose **Same times every day** or **Vary times**, and enter your times.
+2. Choose **Same times** or **Vary times**, and enter your times.
 3. Press **Fill weekdays**. The panel says how many days it filled, and which ones it left alone and why.
 4. Check the table, then press Jobcan's **Save**.
 
