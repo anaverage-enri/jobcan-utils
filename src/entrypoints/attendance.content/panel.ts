@@ -129,7 +129,7 @@ function render(container: HTMLElement): void {
     <header>
       <fieldset class="modes">
         <legend class="visually-hidden">Times to fill in</legend>
-        <label><input type="radio" name="mode" value="same"><span>Same times every day</span></label>
+        <label><input type="radio" name="mode" value="same"><span>Same times</span></label>
         <label><input type="radio" name="mode" value="vary"><span>Vary times</span></label>
       </fieldset>
       <span class="brand">Jobcan Utils</span>
