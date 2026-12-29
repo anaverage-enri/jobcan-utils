@@ -27,7 +27,7 @@ header {
 .brand {
   align-self: center;
   color: var(--muted);
-  font-size: 12px;
+  font-weight: 700;
 }
 
 .modes {
