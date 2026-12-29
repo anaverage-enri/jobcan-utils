@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import type { Browser, Page } from 'puppeteer'
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { rowId } from '../fixtures/attendance-form'
 import { launchWithExtension, openPage } from './harness'
 
@@ -79,16 +79,23 @@ it('varies clock-in and clock-out within the range, and can undo it', async () =
   expect((await readTable(page))(1).slice(0, 3)).toEqual(['', '', ''])
 })
 
-it('remembers the last values after a reload', async () => {
+it('remembers the last values for the next visit', async () => {
+  const values = { clockIn: '07:45', clockOut: '16:45', breakTime: '00:45', range: '5' }
   const page = await openPage(browser)
-  await enter(page, 'vary', { clockIn: '07:45', clockOut: '16:45', breakTime: '00:45', range: '5' })
+  await enter(page, 'vary', values)
   await fill(page)
-  await page.reload()
-  await page.waitForSelector(inPanel('form'))
 
-  const values = await page.$$eval(inPanel('.field input'), (inputs) => inputs.map((input) => (input as HTMLInputElement).value))
-  expect(values).toEqual(['07:45', '16:45', '00:45', '5'])
-  expect(await page.$eval(inPanel('input[value="vary"]'), (input) => (input as HTMLInputElement).checked)).toBe(true)
+  // Saving takes a moment, so this page stays open while a second one checks what was remembered.
+  const nextVisit = await openPage(browser)
+  await vi.waitFor(
+    async () => {
+      await nextVisit.reload()
+      const form = await nextVisit.waitForSelector(inPanel('form'))
+      const remembered = await form!.evaluate((form) => Object.fromEntries(new FormData(form as HTMLFormElement)))
+      expect(remembered).toMatchObject({ mode: 'vary', ...values })
+    },
+    { timeout: 10_000 },
+  )
 })
 
 it('never shows unsaved times that Jobcan would leave out when saving', async () => {
