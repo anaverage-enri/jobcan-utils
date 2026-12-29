@@ -45,7 +45,7 @@ Download the zip for your browser from the [latest release](https://github.com/a
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the folder.
 
-To update, replace the files in that folder and press the reload button on the extension's card.
+To update, replace the files in that folder and press the reload button on the extension's card. Your settings are kept.
 
 ### Firefox or Zen
 
@@ -56,6 +56,8 @@ Firefox only keeps extensions that Mozilla has signed, and this one isn't signed
 1. Open `about:config` and set `xpinstall.signatures.required` to `false`. This turns off the signature check for every extension, so only install files you trust.
 2. Open `about:addons`, click the gear, and choose **Install Add-on From File…**
 3. Pick `jobcan-utils-<version>-firefox.zip`. There is no need to unzip it.
+
+To update, install the new zip the same way. Your settings are kept.
 
 **Regular Firefox** can load it until you restart the browser:
 
@@ -78,7 +80,7 @@ Safari [removes temporary extensions](https://developer.apple.com/documentation/
 
 1. Click the extension's icon, or open **Clock Time Edition → Edit Attendance (By month)** in Jobcan. Pick the month you want.
 2. Choose **Same times** or **Vary times**, and enter your times.
-3. Press **Fill weekdays**. The panel says how many days it filled, and which ones it left alone and why.
+3. Press **Fill weekdays**. The panel says how many days it filled, and how many it left alone and why.
 4. Check the table, then press Jobcan's **Save**.
 
 Pressing **Fill weekdays** again replaces what was filled before, with new times if they vary. **Undo** puts the table back to how it was.
@@ -180,7 +182,7 @@ These aren't obvious, and getting them wrong fails silently:
 ### Releasing
 
 1. Raise the version in a pull request: `npm version minor --no-git-tag-version`.
-2. After merging, tag that commit on `main`: `git tag v1.1.0 && git push origin v1.1.0`.
+2. After merging, wait for CI to pass on `main`, then tag that commit: `git tag v<version> && git push origin v<version>`.
 
 The [release workflow](.github/workflows/release.yml) builds the zips and publishes the release.
 
