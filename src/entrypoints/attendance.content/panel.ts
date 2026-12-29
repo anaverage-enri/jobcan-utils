@@ -139,7 +139,7 @@ function render(container: HTMLElement): void {
       <label class="field">Clock-in<input name="clockIn" inputmode="numeric" autocomplete="off" maxlength="5" aria-describedby="status"></label>
       <label class="field">Clock-out<input name="clockOut" inputmode="numeric" autocomplete="off" maxlength="5" aria-describedby="status"></label>
       <label class="field">Break<input name="breakTime" inputmode="numeric" autocomplete="off" maxlength="5" aria-describedby="status"></label>
-      <label class="field range">Vary by<span class="unit">±<input name="range" type="number" min="0" max="999" autocomplete="off" aria-describedby="status">min</span></label>
+      <label class="field range">Vary by<span class="unit"><input name="range" type="number" min="0" max="999" autocomplete="off" aria-describedby="status">min</span></label>
       <div class="actions">
         <button type="submit">Fill weekdays</button>
         <button type="button" class="undo" hidden>Undo</button>
