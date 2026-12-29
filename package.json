@@ -1,7 +1,7 @@
 {
   "name": "jobcan-utils",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Fill a month of Jobcan attendance in one click, with the same times every day or times that vary within a range.",
   "license": "MIT",
   "type": "module",
