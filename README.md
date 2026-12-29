@@ -182,7 +182,7 @@ These aren't obvious, and getting them wrong fails silently:
 ### Releasing
 
 1. Raise the version in a pull request: `npm version minor --no-git-tag-version`.
-2. After merging, tag that commit on `main`: `git tag v1.1.0 && git push origin v1.1.0`.
+2. After merging, wait for CI to pass on `main`, then tag that commit: `git tag v<version> && git push origin v<version>`.
 
 The [release workflow](.github/workflows/release.yml) builds the zips and publishes the release.
 
